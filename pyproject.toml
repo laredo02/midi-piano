@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "piano-gui"
+dynamic = ["version"]
+description = "Play your MIDI keyboard through FluidSynth and switch between piano SoundFonts from a small GTK4 window"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Miguel Laredo" }]
+requires-python = ">=3.10"
+# PyGObject (gi) with GTK 4 and libadwaita comes from the system packages;
+# see README for the distro packages and why it isn't listed here.
+dependencies = []
+classifiers = [
+    "Environment :: X11 Applications :: GTK",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: MIDI",
+]
+
+[project.urls]
+Homepage = "https://github.com/laredo02/piano-gui"
+
+[project.gui-scripts]
+piano-gui = "piano_gui.app:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "piano_gui.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

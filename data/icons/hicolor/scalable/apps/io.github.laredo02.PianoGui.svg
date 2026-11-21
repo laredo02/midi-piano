@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2f55"/><stop offset="1" stop-color="#1c1630"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b2b2b"/><stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#bg)"/>
+  <!-- cuerpo del piano de cola (vista superior) -->
+  <path d="M26 30 H70 C96 30 104 50 104 66 C104 80 98 86 92 92 V100 H26 Z" fill="url(#body)" stroke="#c9a54a" stroke-width="2.5"/>
+  <!-- tapa / cuerdas -->
+  <path d="M32 36 H68 C90 36 97 52 97 65 C97 76 92 81 87 86 H32 Z" fill="#8a5a2b" opacity="0.55"/>
+  <g stroke="#e8d08a" stroke-width="1" opacity="0.7">
+    <line x1="38" y1="40" x2="38" y2="84"/><line x1="46" y1="40" x2="46" y2="84"/>
+    <line x1="54" y1="40" x2="54" y2="84"/><line x1="62" y1="40" x2="62" y2="84"/>
+    <line x1="70" y1="42" x2="70" y2="84"/><line x1="78" y1="46" x2="78" y2="84"/>
+    <line x1="86" y1="54" x2="86" y2="84"/>
+  </g>
+  <!-- teclado -->
+  <rect x="22" y="88" width="74" height="20" rx="2" fill="#f7f4ec" stroke="#111" stroke-width="1.5"/>
+  <g stroke="#555" stroke-width="1">
+    <line x1="32.6" y1="88" x2="32.6" y2="108"/><line x1="43.1" y1="88" x2="43.1" y2="108"/>
+    <line x1="53.7" y1="88" x2="53.7" y2="108"/><line x1="64.3" y1="88" x2="64.3" y2="108"/>
+    <line x1="74.9" y1="88" x2="74.9" y2="108"/><line x1="85.4" y1="88" x2="85.4" y2="108"/>
+  </g>
+  <g fill="#111">
+    <rect x="29" y="88" width="7" height="12" rx="1"/><rect x="39.6" y="88" width="7" height="12" rx="1"/>
+    <rect x="60.8" y="88" width="7" height="12" rx="1"/><rect x="71.4" y="88" width="7" height="12" rx="1"/>
+    <rect x="82" y="88" width="7" height="12" rx="1"/>
+  </g>
+</svg>

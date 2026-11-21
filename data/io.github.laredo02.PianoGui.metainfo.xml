@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.laredo02.PianoGui</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <name>Piano</name>
+  <summary>Play your MIDI keyboard with different piano sounds</summary>
+  <developer id="io.github.laredo02">
+    <name>Miguel Laredo</name>
+  </developer>
+  <description>
+    <p>
+      Piano runs FluidSynth in the background, connects your MIDI keyboard
+      automatically and lets you switch between the piano sounds of every
+      SoundFont on your system, with volume and reverb controls.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.laredo02.PianoGui.desktop</launchable>
+  <url type="homepage">https://github.com/laredo02/piano-gui</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-11-21"/>
+  </releases>
+</component>

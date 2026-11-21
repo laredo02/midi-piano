@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Piano
+GenericName=MIDI Piano
+Comment=Play your MIDI keyboard and choose between piano sounds
+Exec=piano-gui
+Icon=io.github.laredo02.PianoGui
+Terminal=false
+Categories=AudioVideo;Audio;Music;
+Keywords=piano;midi;fluidsynth;soundfont;keyboard;teclado;
+StartupNotify=true
