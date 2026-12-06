@@ -11,8 +11,22 @@ between the piano sounds of every SoundFont on your system.
 - Switch sounds live; big SoundFonts are loaded once and kept loaded
 - Volume and reverb sliders, and a button that silences stuck notes
 - Shows which keyboard is connected and wires up new ones when you plug them in
+- A second window draws an 88-key piano and lights up the keys you play
+  (brighter for harder hits, faded while the sustain pedal holds them)
+- No MIDI keyboard at hand? Play that window with the mouse (click or drag;
+  lower on the key is louder) or with the computer keyboard:
+
+  | Keys | Plays |
+  |------|-------|
+  | `A S D F G H J K L Ñ '` | white keys, from C |
+  | `W E · T Y U · O P · ]` | black keys (the row above, between the whites) |
+  | `1`–`7`, or `Z` / `X` | choose the octave (`4`: `A` is middle C) |
+  | `Space` | sustain pedal |
+
+  The keys go by position, so they work the same on any layout; the window
+  labels each key with the letter your layout prints on it.
 - Warns you if another FluidSynth is running (you'd hear every note twice)
-- Remembers the last sound, volume and reverb
+- Remembers the last sound, volume, reverb, octave and whether the keys window was open
 
 ## Requirements
 
@@ -21,7 +35,7 @@ Linux with PipeWire and ALSA MIDI, plus:
 | Need | Debian / Ubuntu package |
 |------|------------------------|
 | FluidSynth | `fluidsynth` |
-| `aconnect` | `alsa-utils` |
+| `aconnect`, `aseqdump` | `alsa-utils` |
 | Python 3.10+ with PyGObject, GTK 4, libadwaita | `python3-gi gir1.2-gtk-4.0 gir1.2-adw-1` |
 | A SoundFont | `fluid-soundfont-gm` (or any `.sf2` in `~/SoundFonts`) |
 
@@ -57,9 +71,14 @@ Layout:
 src/piano_gui/
   app.py         Adw.Application and entry point
   window.py      the main window
+  keyboard.py    the keys window (drawing, mouse and computer-key playing)
+                 and the `aseqdump` process that feeds it
+  notes.py       parses `aseqdump` output, tracks held and sustained notes,
+                 maps computer keys to notes
   engine.py      drives FluidSynth through its stdin command shell
   soundfonts.py  finds SoundFonts and reads preset names from the file headers
-  midi.py        parses `aconnect -l`, auto-connects keyboards
+  midi.py        parses `aconnect -l`, auto-connects keyboards (to the synth
+                 and to the keys window)
   config.py      paths and FluidSynth options
 data/            desktop entry, icon, AppStream metainfo
 ```

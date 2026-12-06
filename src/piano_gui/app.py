@@ -51,7 +51,7 @@ def main(argv=None):
         return app.run(argv)
     finally:
         if app.win:
-            app.win.engine.stop()
+            app.win.shutdown()
 
 
 if __name__ == "__main__":

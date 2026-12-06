@@ -94,6 +94,15 @@ class Engine:
             self.send(f"cc {ch} 64 0")   # sustain pedal up
             self.send(f"cc {ch} 123 0")  # all notes off
 
+    def note_on(self, ch, note, vel):
+        self.send(f"noteon {ch} {note} {vel}")
+
+    def note_off(self, ch, note):
+        self.send(f"noteoff {ch} {note}")
+
+    def sustain(self, ch, down):
+        self.send(f"cc {ch} 64 {127 if down else 0}")
+
     def set_gain(self, v):
         self.send(f"gain {v:.2f}")
 

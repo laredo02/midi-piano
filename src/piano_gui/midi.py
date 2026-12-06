@@ -70,6 +70,51 @@ def connect_new_keyboards(fluid_pid):
         subprocess.run(["aconnect", f"{c}:{p}", f"{ours}:0"], capture_output=True)
 
 
+def _sources_by_client(listing):
+    """{client: set of (client, port) it receives from}, plus {pid: client}."""
+    sources, pids, cur = {}, {}, None
+    for line in listing.splitlines():
+        m = re.match(r"client (\d+): '.*?' \[(.*)\]", line)
+        if m:
+            cur = int(m.group(1))
+            sources.setdefault(cur, set())
+            p = re.search(r"pid=(\d+)", m.group(2))
+            if p:
+                pids[int(p.group(1))] = cur
+            continue
+        m = re.search(r"Connected From: (.*)", line)
+        if m and cur is not None:
+            sources[cur] |= {(int(c), int(p))
+                             for c, p in re.findall(r"(\d+):(\d+)", m.group(1))}
+    return sources, pids
+
+
+def sources_to_mirror(fluid_pid, monitor_pid, listing):
+    """Ports that feed our FluidSynth but not yet the note monitor.
+
+    The keyboard window shows exactly what the synth hears, so whatever is
+    wired into FluidSynth (keyboards, virtual keyboards, players) gets wired
+    into the monitor too.
+
+    Returns (list of (client, port) to connect, the monitor's client number).
+    """
+    sources, pids = _sources_by_client(listing)
+    ours, mon = pids.get(fluid_pid), pids.get(monitor_pid)
+    if ours is None or mon is None:
+        return [], mon
+    return sorted(cp for cp in sources[ours] - sources[mon]
+                  if cp[0] not in (0, mon)), mon
+
+
+def mirror_into_monitor(fluid_pid, monitor_pid, listing=None):
+    out = aconnect_listing() if listing is None else listing
+    if out is None:
+        return
+    missing, mon = sources_to_mirror(fluid_pid, monitor_pid, out)
+    for c, p in missing:
+        subprocess.run(["aconnect", f"{c}:{p}", f"{mon}:0"], capture_output=True)
+
+
 def other_fluidsynths(own_pid):
     try:
         out = subprocess.run(["pgrep", "-x", "fluidsynth"], capture_output=True,

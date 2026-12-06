@@ -7,7 +7,10 @@ from gi.repository import Adw, Gio, GLib, Gtk
 
 from .config import CONFIG, LOG, SF_DIRS, USER_SF_DIR
 from .engine import Engine
-from .midi import connect_new_keyboards, connected_keyboards, other_fluidsynths
+from .keyboard import KeyboardWindow
+from .notes import DEFAULT_OCTAVE
+from .midi import (connect_new_keyboards, connected_keyboards, mirror_into_monitor,
+                   other_fluidsynths)
 from .soundfonts import find_soundfonts, human_size, piano_presets
 
 
@@ -22,13 +25,18 @@ class PianoWindow(Adw.ApplicationWindow):
         self.radio_leader = None
         self.current = None
         self.fonts = []
+        self.keyboard = None     # KeyboardWindow, created when first shown
 
         # Header
         header = Adw.HeaderBar()
         panic = Gtk.Button(icon_name="media-playback-stop-symbolic",
                            tooltip_text="Silence all notes")
-        panic.connect("clicked", lambda *_: self.engine.panic())
+        panic.connect("clicked", self._panic)
         header.pack_end(panic)
+        self.kbd_toggle = Gtk.ToggleButton(icon_name="input-keyboard-symbolic",
+                                           tooltip_text="Show the keys you play")
+        self.kbd_toggle.connect("toggled", self._on_kbd_toggle)
+        header.pack_start(self.kbd_toggle)
 
         # Banner for duplicate engines
         self.banner = Adw.Banner(
@@ -100,6 +108,8 @@ class PianoWindow(Adw.ApplicationWindow):
         self._choose_initial()
         GLib.timeout_add(600, lambda: (self._poll_status(), False)[1])
         GLib.timeout_add_seconds(2, self._poll_status)
+        if self.settings.get("show_keyboard", True):
+            GLib.idle_add(lambda: (self.kbd_toggle.set_active(True), False)[1])
 
     # ---- helpers
     def _slider_row(self, group, title, lo, hi, val, cb):
@@ -125,7 +135,10 @@ class PianoWindow(Adw.ApplicationWindow):
         os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
         data = {"gain": round(self.gain.get_value(), 2),
                 "reverb": round(self.reverb.get_value(), 2),
-                "show_all": self.show_all.get_active()}
+                "show_all": self.show_all.get_active(),
+                "show_keyboard": self.kbd_toggle.get_active(),
+                "octave": (self.keyboard.octave if self.keyboard
+                           else self.settings.get("octave", DEFAULT_OCTAVE))}
         if self.current:
             data["sound"] = list(self.current)
         with open(CONFIG, "w") as f:
@@ -222,6 +235,8 @@ class PianoWindow(Adw.ApplicationWindow):
 
     def _poll_status(self):
         connect_new_keyboards(self.engine.pid)
+        if self.keyboard and self.keyboard.monitor_pid:
+            mirror_into_monitor(self.engine.pid, self.keyboard.monitor_pid)
         kbds = connected_keyboards(self.engine.pid)
         if kbds is None:
             self.kbd_row.set_subtitle("Can't query MIDI (aconnect missing)")
@@ -242,6 +257,31 @@ class PianoWindow(Adw.ApplicationWindow):
                 pass
         GLib.timeout_add(500, lambda: (self._poll_status(), False)[1])
 
+    def _panic(self, *_):
+        self.engine.panic()
+        if self.keyboard:
+            self.keyboard.clear()
+
+    # ---- keyboard window
+    def _on_kbd_toggle(self, button):
+        if button.get_active():
+            if self.keyboard is None:
+                self.keyboard = KeyboardWindow(
+                    self.get_application(), self.engine,
+                    octave=self.settings.get("octave", DEFAULT_OCTAVE),
+                    on_octave=lambda _o: self._save_settings())
+                self.keyboard.connect("close-request", self._on_kbd_close)
+                # Wire it up now rather than at the next poll.
+                GLib.timeout_add(300, lambda: (self._poll_status(), False)[1])
+            self.keyboard.present()
+        elif self.keyboard:
+            self.keyboard.set_visible(False)
+        self._save_settings()
+
+    def _on_kbd_close(self, *_):
+        self.kbd_toggle.set_active(False)
+        return False             # the window hides itself (hide-on-close)
+
     def _on_gain(self, scale):
         self.engine.set_gain(scale.get_value())
         self._save_settings()
@@ -260,8 +300,14 @@ class PianoWindow(Adw.ApplicationWindow):
 
     def _on_close(self, *_):
         self._save_settings()
-        self.engine.stop()
+        self.shutdown()
         return False
+
+    def shutdown(self):
+        if self.keyboard:
+            self.keyboard.shutdown()
+            self.keyboard = None
+        self.engine.stop()
 
     def screenshot(self, path):
         """Render the window to a PNG (used with PIANO_GUI_SCREENSHOT)."""
