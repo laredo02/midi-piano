@@ -22,7 +22,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/laredo02/piano-gui"
+Homepage = "https://github.com/laredo02/midi-piano"
 
 [project.gui-scripts]
 piano-gui = "piano_gui.app:main"
